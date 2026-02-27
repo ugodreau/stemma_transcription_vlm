@@ -83,13 +83,10 @@ def main():
     # corresponding well formated adjacency JSON lists in 
     # <path>/metadata.jsonl
     
-    try:
-        os.mkdir(path)
-    except Exception as e:
-        print(f'{e}')
+    os.makedirs(path, exist_ok=True)
 
     l_metadata = []
-    for k in tqdm(range(0,100)):
+    for k in tqdm(range(0,n_stemmata)):
         t= random_digraph_uniform(np.random.randint(3,30))
         nx.nx_pydot.write_dot(t, 'graph.dot')
         os.system(f'dot -Tpng -Gdpi={figure_dpi} graph.dot > {path}/st{k}.png')
@@ -136,7 +133,7 @@ def main():
 
 
     experiment_results = []
-    for k,line in enumerate(responses):
+    for k,line in enumerate(gt_text):
         dd = json.loads(line)
         adjacency_gt = json.loads(dd['ground_truth'])
 
@@ -157,15 +154,20 @@ def main():
 
     keys = ['file', 'ground_truth', 'model_result']
 
-    with open(f'results/{results_fname}.csv', 'w', newline='') as output_file:
-        dict_writer = csv.DictWriter(output_file, keys)
-        dict_writer.writeheader()
-        dict_writer.writerows(experiment_results)
+    os.makedirs("results", exist_ok=True)
+
+    #with open(f'results/{results_fname}.csv', 'w', newline='') as output_file:
+    #    dict_writer = csv.DictWriter(output_file, keys)
+    #    dict_writer.writeheader()
+    #    dict_writer.writerows(experiment_results)
     
+    with open(f'results/{results_fname}.pkl', 'wb') as f:
+        pickle.dump(experiment_results, f)
+
     # 3) model evaluation
 
 
-    with open(f'results/{results_fname}', 'rb') as f:
+    with open(f'results/{results_fname}.pkl', 'rb') as f:
         experiment_results = pickle.load(f)
 
     node_precision = {}
