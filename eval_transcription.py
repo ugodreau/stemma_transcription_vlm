@@ -16,7 +16,7 @@ os.system('ollama pull qwen3-vl')
 
 #### Parameters #####
 
-n_stemmata = 1 # Number of generated stemmata
+n_stemmata = 100 # Number of generated stemmata
 min_size = 3  # minimum size of generated stemmata
 max_size = 30
 path = "transcription_data" # directory where figures along with ground truth metadata are stored
@@ -156,15 +156,18 @@ def main():
 
     os.makedirs("results", exist_ok=True)
 
-    with open(f'results/{results_fname}.csv', 'w', newline='') as output_file:
-        dict_writer = csv.DictWriter(output_file, keys)
-        dict_writer.writeheader()
-        dict_writer.writerows(experiment_results)
+    #with open(f'results/{results_fname}.csv', 'w', newline='') as output_file:
+    #    dict_writer = csv.DictWriter(output_file, keys)
+    #    dict_writer.writeheader()
+    #    dict_writer.writerows(experiment_results)
     
+    with open(f'results/{results_fname}.pkl', 'wb') as f:
+        pickle.dump(experiment_results, f)
+
     # 3) model evaluation
 
 
-    with open(f'results/{results_fname}.csv', 'rb') as f:
+    with open(f'results/{results_fname}.pkl', 'rb') as f:
         experiment_results = pickle.load(f)
 
     node_precision = {}
