@@ -16,7 +16,7 @@ os.system('ollama pull qwen3-vl')
 
 #### Parameters #####
 
-n_stemmata = 100 # Number of generated stemmata
+n_stemmata = 1 # Number of generated stemmata
 min_size = 3  # minimum size of generated stemmata
 max_size = 30
 path = "transcription_data" # directory where figures along with ground truth metadata are stored
@@ -83,13 +83,10 @@ def main():
     # corresponding well formated adjacency JSON lists in 
     # <path>/metadata.jsonl
     
-    try:
-        os.mkdir(path)
-    except Exception as e:
-        print(f'{e}')
+    os.makedirs(path, exist_ok=True)
 
     l_metadata = []
-    for k in tqdm(range(0,100)):
+    for k in tqdm(range(0,n_stemmata)):
         t= random_digraph_uniform(np.random.randint(3,30))
         nx.nx_pydot.write_dot(t, 'graph.dot')
         os.system(f'dot -Tpng -Gdpi={figure_dpi} graph.dot > {path}/st{k}.png')
@@ -136,7 +133,7 @@ def main():
 
 
     experiment_results = []
-    for k,line in enumerate(responses):
+    for k,line in enumerate(gt_text):
         dd = json.loads(line)
         adjacency_gt = json.loads(dd['ground_truth'])
 
@@ -157,6 +154,8 @@ def main():
 
     keys = ['file', 'ground_truth', 'model_result']
 
+    os.makedirs("results", exist_ok=True)
+
     with open(f'results/{results_fname}.csv', 'w', newline='') as output_file:
         dict_writer = csv.DictWriter(output_file, keys)
         dict_writer.writeheader()
@@ -165,7 +164,7 @@ def main():
     # 3) model evaluation
 
 
-    with open(f'results/{results_fname}', 'rb') as f:
+    with open(f'results/{results_fname}.csv', 'rb') as f:
         experiment_results = pickle.load(f)
 
     node_precision = {}
